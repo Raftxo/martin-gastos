@@ -69,7 +69,7 @@ def parse_duration(duration_str):
     h, m = map(int, duration_str.split(':'))
     return timedelta(hours=h, minutes=m)
 
-def parse_csv_shifts(file_path, encoding: str = None):
+def parse_csv_shifts(file_path: str, encoding: str | None = None):
     shifts = []
     
     # Auto-detect encoding if not provided
@@ -98,9 +98,12 @@ def parse_csv_shifts(file_path, encoding: str = None):
             duration_str = row[4].strip('"')
 
             try:
-                dt = datetime.strptime(timestamp_str, '%d/%m/%y %H:%M:%S')
+                dt = datetime.strptime(timestamp_str, "%Y-%m-%d %H:%M:%S")
             except ValueError:
-                continue
+                try:
+                    dt = datetime.strptime(timestamp_str, "%d/%m/%y %H:%M:%S")
+                except ValueError:
+                    continue
 
             # Start of shift
             if "Card In" in description:
@@ -171,7 +174,7 @@ def parse_csv_shifts(file_path, encoding: str = None):
     return shifts
 
 
-def extract_destinations(csv_path: str, encoding: str = None) -> list:
+def extract_destinations(csv_path: str, encoding: str | None = None) -> list:
     """
     Extrae las regiones y destinos únicos del CSV.
     Devuelve una lista de tuplas (tipo, nombre): ('region', 'Murcia') o ('destino', 'Murcia').
