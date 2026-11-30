@@ -69,7 +69,13 @@ def parse_duration(duration_str):
     h, m = map(int, duration_str.split(':'))
     return timedelta(hours=h, minutes=m)
 
-def parse_csv_shifts(file_path: str, encoding: str | None = None):
+def parse_csv_shifts(
+    file_path: str,
+    encoding: str | None = None,
+    *,
+    split_long_rests: bool = False,
+):
+    """Parse card sessions, optionally splitting at the end of rests of 9+ hours."""
     shifts = []
     
     # Auto-detect encoding if not provided
@@ -88,6 +94,7 @@ def parse_csv_shifts(file_path: str, encoding: str | None = None):
 
         current_shift = None
         last_closed_shift = None
+        pending_resume = None
 
         for row in reader:
             if not any(row): continue
@@ -104,6 +111,25 @@ def parse_csv_shifts(file_path: str, encoding: str | None = None):
                     dt = datetime.strptime(timestamp_str, "%d/%m/%y %H:%M:%S")
                 except ValueError:
                     continue
+
+            if split_long_rests and pending_resume is not None:
+                if "Card In" in description:
+                    pending_resume = None
+                elif "Card Out" in description:
+                    pending_resume = None
+                elif current_shift is None:
+                    current_shift = {
+                        'start_dt': pending_resume['start_dt'],
+                        'end_dt': None,
+                        'plate': pending_resume['plate'],
+                        'km_start': pending_resume['km_start'],
+                        'km_end': None,
+                        'origin': pending_resume['location'],
+                        'destination': None,
+                        'work_duration': timedelta(0),
+                        'drive_duration': timedelta(0)
+                    }
+                    pending_resume = None
 
             # Start of shift
             if "Card In" in description:
@@ -163,7 +189,21 @@ def parse_csv_shifts(file_path: str, encoding: str | None = None):
             # Hours accumulation
             if event_type == "#" and current_shift:
                 duration = parse_duration(duration_str)
-                if "CONDUCCIÓN" in description:
+                if (
+                    split_long_rests
+                    and "PAUSA/DESCANSO" in description
+                    and duration >= timedelta(hours=9)
+                ):
+                    current_shift['end_dt'] = current_shift['end_dt'] or dt
+                    shifts.append(current_shift)
+                    pending_resume = {
+                        'start_dt': dt + duration,
+                        'plate': current_shift['plate'],
+                        'km_start': current_shift['km_end'],
+                        'location': current_shift['destination'] or current_shift['origin'],
+                    }
+                    current_shift = None
+                elif "CONDUCCIÓN" in description:
                     current_shift['drive_duration'] += duration
                 elif "TRABAJO" in description:
                     current_shift['work_duration'] += duration

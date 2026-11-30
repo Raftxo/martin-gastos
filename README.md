@@ -7,6 +7,14 @@ Esta aplicación web permite cargar un CSV de actividades de tacógrafo,
 mapear regiones desconocidas a ciudades, añadir actividades manuales
 (opcionalmente) y generar un informe de gastos en Excel/PDF.
 
+La aplicación usa `fill_excel_v10_nov26.py`: si encuentra un descanso
+continuo de 9 horas o más dentro de una inserción de tarjeta, cierra la
+jornada al inicio del descanso y crea la siguiente al terminarlo. El desayuno
+se aplica si la primera jornada del día empieza antes de las 07:30 o si
+comienza fuera de Pinto. `fill_excel_v9.py` se conserva como adaptador con el
+comportamiento histórico por defecto; ambas versiones usan el motor compartido
+`fill_excel_core.py`.
+
 ### FLUJO TÍPICO DE USO
 -------------------
 1. El usuario abre http://localhost:5000 en el navegador.
@@ -34,5 +42,5 @@ automáticamente el navegador en esa dirección.
 ### DEPENDENCIAS
 ------------
 - Flask
-- fill_excel_v9 (módulo local)
+- fill_excel_v10_nov26 y fill_excel_core (módulos locales)
 - Plantillas Excel en ./excel_templates

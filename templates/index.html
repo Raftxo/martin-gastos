@@ -34,6 +34,10 @@
     font-size: 0.92rem;
     margin-top: 4px;
   }
+  header p.version-note {
+    font-size: 0.78rem;
+    color: #9ca3af;
+  }
 
   /* ── Steps ── */
   .step {
@@ -324,6 +328,7 @@
   <header>
     <h1>📋 Hoja de gastos</h1>
     <p>Genera tu informe mensual en Excel a partir del CSV del tacógrafo.</p>
+    <p class="version-note">Versión del generador: {{ generator_version }}</p>
   </header>
 
   <!-- ── PASO 1: Plantilla ── -->
