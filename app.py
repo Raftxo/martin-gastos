@@ -88,11 +88,12 @@ BASE_DIR      = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES_DIR = os.path.join(BASE_DIR, "excel_templates")
 OUTPUTS_DIR   = os.path.join(BASE_DIR, "outputs")
 UPLOADS_DIR   = os.path.join(BASE_DIR, "uploads")
+LOCAL_CONFIG_DIR = os.path.join(BASE_DIR, "local_config")
 
 for d in [TEMPLATES_DIR, OUTPUTS_DIR, UPLOADS_DIR]:
     os.makedirs(d, exist_ok=True)
 
-TRUCKS_FILE = os.path.join(BASE_DIR, "trucks.json")
+TRUCKS_FILE = os.path.join(LOCAL_CONFIG_DIR, "trucks.json")
 
 
 def _load_trucks() -> dict:
@@ -110,6 +111,7 @@ def _load_trucks() -> dict:
 def _save_trucks(trucks: dict) -> None:
     """Guarda el mapeo matrícula → número interno en trucks.json."""
     try:
+        os.makedirs(LOCAL_CONFIG_DIR, exist_ok=True)
         with open(TRUCKS_FILE, "w", encoding="utf-8") as f:
             json.dump(trucks, f, indent=2, ensure_ascii=False)
     except Exception as e:
@@ -236,7 +238,7 @@ def generate():
 
     logger.info(f"Generating Excel with {len(manual_shifts)} manual shifts")
 
-    # Guardar en trucks.json los nuevos mapeos de matrículas recibidos
+    # Guardar en local_config/trucks.json los nuevos mapeos de matrículas recibidos
     if truck_map_extra:
         trucks = _load_trucks()
         trucks.update(truck_map_extra)
@@ -248,7 +250,7 @@ def generate():
         if destination_save_map:
             for provincia, destino in destination_save_map.items():
                 save_destino(provincia, destino)
-            logger.info(f"Saved {len(destination_save_map)} destinations to destinos.json")
+            logger.info(f"Saved {len(destination_save_map)} destinations to local_config/destinos.json")
 
         output_filename = fill_excel(
             excel_path          = template_path,

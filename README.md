@@ -39,6 +39,18 @@ comportamiento histórico por defecto; ambas versiones usan el motor compartido
 El servidor arranca en http://localhost:5000 y, al iniciarse, abre
 automáticamente el navegador en esa dirección.
 
+### CONFIGURACIÓN LOCAL
+-----------------------
+Los mapeos personales se guardan en `local_config/`, carpeta excluida de Git.
+En una instalación nueva, crea esa carpeta y copia los ejemplos:
+
+    New-Item -ItemType Directory -Force local_config
+    Copy-Item destinos.json.EXAMPLE local_config\destinos.json
+    Copy-Item trucks.json.EXAMPLE local_config\trucks.json
+
+La aplicación creará o actualizará esos ficheros locales al guardar destinos
+y matrículas. No subas los ficheros de `local_config/` al repositorio público.
+
 ### DEPENDENCIAS
 ------------
 - Flask

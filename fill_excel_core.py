@@ -23,10 +23,12 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+LOCAL_CONFIG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "local_config")
+
 
 def _load_destinos() -> dict:
-    """Carga el mapeo provincia → destinos frecuentes desde destinos.json."""
-    config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "destinos.json")
+    """Carga destinos frecuentes desde la configuración local no versionada."""
+    config_path = os.path.join(LOCAL_CONFIG_DIR, "destinos.json")
     try:
         with open(config_path, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -43,14 +45,15 @@ DESTINOS_FRECUENTES = _load_destinos()
  # ── Funciones de persistencia y detección de destinos ────────────────────────
 
 def save_destino(provincia: str, destino: str) -> None:
-    """Guarda un destino nuevo en destinos.json para una provincia."""
+    """Guarda un destino nuevo en la configuración local."""
     global DESTINOS_FRECUENTES
-    config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "destinos.json")
+    config_path = os.path.join(LOCAL_CONFIG_DIR, "destinos.json")
     if provincia not in DESTINOS_FRECUENTES:
         DESTINOS_FRECUENTES[provincia] = []
     if destino not in DESTINOS_FRECUENTES[provincia]:
         DESTINOS_FRECUENTES[provincia].append(destino)
     try:
+        os.makedirs(LOCAL_CONFIG_DIR, exist_ok=True)
         with open(config_path, "w", encoding="utf-8") as f:
             json.dump(DESTINOS_FRECUENTES, f, indent=2, ensure_ascii=False)
         logger.info(f"Saved destino '{destino}' for province '{provincia}'")
@@ -72,8 +75,8 @@ MONTHS = {
 }
 
 def _load_truck_map() -> dict:
-    """Carga el mapeo matrícula → número interno desde trucks.json."""
-    config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trucks.json")
+    """Carga el mapeo matrícula → número interno desde la configuración local."""
+    config_path = os.path.join(LOCAL_CONFIG_DIR, "trucks.json")
     try:
         with open(config_path, "r", encoding="utf-8") as f:
             return json.load(f)
